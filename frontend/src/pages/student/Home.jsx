@@ -10,7 +10,7 @@ const Home = () => {
       <Hero/>
       <Companies/>
       <CourseSection/>
-      <Testimonials/>
+      {/* <Testimonials/> */}
     </div>
   )
 }

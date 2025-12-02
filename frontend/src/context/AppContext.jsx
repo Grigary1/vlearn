@@ -12,6 +12,14 @@ export const AppContextProvider = (props) => {
 
     const [allCourses, setAllCourses] = useState([]);
     const [isEducator, setIsEducator] = useState(true);
+    const [enrolledCourses,setEnrolledCourses]=useState([]);
+
+    //fetch user enrolled courses
+    const fetchUserEnrolledCourses=async()=>{
+        setEnrolledCourses(dummyCourses)
+    }
+
+
     console.log("All ", allCourses)
     const navigate = useNavigate();
     //get all courses
@@ -41,7 +49,7 @@ export const AppContextProvider = (props) => {
 
     const calculateCourseDuration = (course) => {
         let time = 0;
-        course.courseContent.map((chapter) => chapter.chapterContent.map(() => time += lecture.lectureDuration));
+        course?.courseContent?.map((chapter) => chapter?.chapterContent?.map((item) => time += item.lectureDuration));
         return humanizeDuration(time * 60 * 1000, { units: ["h", "m"] });
     }
 
@@ -58,10 +66,11 @@ export const AppContextProvider = (props) => {
     }
     useEffect(() => {
         fetchAllCourses();
+        fetchUserEnrolledCourses();
     }, [])
 
     const value = {
-        currency, allCourses, navigate, calculateRating, isEducator, setIsEducator, calculateChapterTime, calculateCourseDuration,clearInterval
+        currency, allCourses, navigate, calculateRating, isEducator, setIsEducator, calculateChapterTime, calculateCourseDuration,clearInterval,enrolledCourses,setEnrolledCourses,fetchUserEnrolledCourses
     };
 
     return (

@@ -1,37 +1,69 @@
-import React, { useContext } from 'react'
-import { assets } from '../../assets/assets'
-import { AppContext } from '../../context/AppContext'
-import { Link } from 'react-router-dom'
+import React, { useContext } from "react";
+import { assets } from "../../assets/assets";
+import { AppContext } from "../../context/AppContext";
+import { Link } from "react-router-dom";
 
 const CourseCard = ({ course }) => {
-  const {currency,calculateRating}=useContext(AppContext)
+  const { currency } = useContext(AppContext);
+
+  const rating = course.avgRating || 0;
+  const roundedRating = Math.floor(rating);
+
   return (
-    <Link  to={'/course-list/'+course._id} onClick={()=>scrollTo(0,0)}
-    className="border border-gray-500/30 pb-6 overflow-hidden rounded-lg"
+    <Link
+      to={`/course/${course.id}`}
+      onClick={() =>
+        window.scrollTo({
+          top: 0,
+          behavior: "smooth",
+        })
+      }
+      className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-sky-100/60"
     >
-      <img
-      className='w-full'
-      src={course.courseThumbnail} alt="" />
-      <div className='p-3 text-left'>
-        <h3 className='text-base font-semibold'>{course.courseTitle}</h3>
-        <p className='text-gray-500'>{course.educator.name}</p>
-        <div className='flex items-center space-x-2'>
-          <p>{calculateRating(course)}</p>
-          <div className='flex'>
+      {/* Thumbnail */}
+      <div className="relative">
+        <img
+          src={course.thumbnail}
+          alt={course.title}
+          className="h-44 w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+        />
+
+        {/* Subtle overlay on hover */}
+        <div className="absolute inset-0 bg-black/0 transition duration-300 group-hover:bg-black/10" />
+      </div>
+
+      {/* Content */}
+      <div className="flex flex-col flex-grow px-4 py-5 text-left space-y-3">
+        <h3 className="line-clamp-2 text-[15px] font-semibold text-slate-900 leading-snug transition-colors group-hover:text-sky-700">
+          {course.title}
+        </h3>
+
+        {/* Ratings */}
+        <div className="flex items-center gap-2 text-[13px]">
+          <span className="font-semibold text-slate-900">{rating.toFixed(1)}</span>
+          <div className="flex gap-[3px]">
             {[...Array(5)].map((_, i) => (
-              <img key={i} src={i<Math.floor(calculateRating(course))?assets.star:assets.star_blank} alt='' 
-              className='w-3.5 h-3.5'
+              <img
+                key={i}
+                src={i < roundedRating ? assets.star : assets.star_blank}
+                alt=""
+                className="w-3.5 h-3.5"
               />
             ))}
           </div>
-          <p className='text-gray-500'>22</p>
+          <span className="text-slate-500">({course.totalRatings})</span>
         </div>
-        <p  
-        className='text-base font-semibold text-gray-800'
-        >{currency}{(course.coursePrice - course.discount * course.coursePrice / 100).toFixed(2)}</p>
+
+        {/* Price */}
+        <div className="mt-auto pt-1">
+          <span className="text-[17px] font-semibold text-slate-900">
+            {currency}
+            {course.price.toFixed(2)}
+          </span>
+        </div>
       </div>
     </Link>
-  )
-}
+  );
+};
 
-export default CourseCard
+export default CourseCard;

@@ -1,63 +1,53 @@
-import React, { useContext, useEffect, useState } from 'react'
-import { assets } from './../../assets/assets'
-import { Link } from 'react-router-dom'
-import { useClerk, UserButton, useUser } from '@clerk/clerk-react'
-import { AppContext } from '../../context/AppContext'
+import React, { useState, useContext } from "react";
+import { AppContext } from "../../context/AppContext";
+import { FaUserCircle } from "react-icons/fa"; // user icon
+import { useNavigate } from "react-router-dom";
+
 const Navbar = () => {
+  const { navigate: appNavigate } = useContext(AppContext);
+  const navigate = useNavigate();
 
-  const isCourseListPage = location.pathname.includes('/course-list');
+  const [dropdownOpen, setDropdownOpen] = useState(false);
 
+  const handleLogout = () => {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+    setDropdownOpen(false);
+    navigate("/");
+  };
 
-  const [isVisible, setIsVisible] = useState(true);
-  let [lastScrollY, setLastScrollY] = useState(0);
-
-  const { openSignIn } = useClerk();
-  const { user } = useUser();
-
-  const { navigate, isEducator, setIsEducator } = useContext(AppContext);
-
-  const handleScroll = () => {
-    if (window.scrollY > lastScrollY) {
-      setIsVisible(false);
-    } else {
-      setIsVisible(true);
-    }
-    setLastScrollY = (window.scrollY);
-  }
-  useEffect(() => {
-    // Attach the scroll event listener
-    window.addEventListener('scroll', handleScroll);
-
-    // Clean up the event listener on component unmount
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-    };
-  }, [lastScrollY]);
   return (
-    <div className={`sticky top-0 flex items-center justify-between px-4 sm:px-10 md:px-14 lg:px-36 border-b border-gray-500 py-4 transition-transform duration-100 ${isCourseListPage ? 'bg-white' : 'bg-cyan-100/70'} ${isVisible ? 'transform translate-y-0' : 'transfom -translate-y-full'}`}>
-      <img onClick={() => navigate('/')} src={assets.logo} alt="logo" className='w-28 lg:w-32 cursor-pointer' />
-      <div className='hidden md:flex items-center gap-5 text-gray-500'>
-        {user && <div className='flex items-center gap-5 cursor-pointer'>
-          <button onClick={() => { navigate('/educator') }} className='cursor-pointer'>{isEducator ? 'Educator Dashboard' : 'Become Educator'}</button>
-          <Link to='/my-enrollments'>My Enrollments</Link>
-        </div>}
-        {user ? <UserButton /> :
-          <button onClick={() => openSignIn()} className='bg-blue-600 text-white px-5 py-2 rounded-full cursor-pointer'>Create Account</button>}
-      </div>
-      {/* For phone screen */}
-      <div className='md:hidden flex items-center gap-2 sm:gap-5 text-gray-500'>
-        {user && <div className='cursor-pointer'>
-          <button onClick={() => { navigate('/educator') }} className='cursor-pointer'>{isEducator ? 'Educator Dashboard' : 'Become Educator'}</button>
-          <Link to='/my-enrollments'>My Enrollments</Link>
-        </div>}
-        {
-          user ? <UserButton onClick={() => openSignIn} /> : <button onClick={() => openSignIn}><img src={assets.user_icon} alt="" /></button>
-        }
+    <div className="sticky top-0 flex items-center justify-between px-6 sm:px-12 md:px-20 lg:px-36 border-b border-gray-300 py-4 bg-cyan-100/70 shadow-sm z-50">
+      
+      {/* LEFT LOGO TEXT */}
+      <h1
+        onClick={() => appNavigate("/")}
+        className="text-2xl font-bold text-blue-700 cursor-pointer"
+      >
+        V Learn
+      </h1>
 
+      {/* RIGHT USER ICON */}
+      <div className="relative">
+        <FaUserCircle
+          size={32}
+          className="text-gray-600 cursor-pointer hover:text-gray-800 transition"
+          onClick={() => setDropdownOpen(!dropdownOpen)}
+        />
 
+        {dropdownOpen && (
+          <div className="absolute right-0 mt-2 bg-white border shadow-md rounded-md w-40 py-2 flex flex-col text-gray-700 text-sm">
+            <button
+              className="px-4 py-2 text-left hover:bg-gray-100"
+              onClick={handleLogout}
+            >
+              Logout
+            </button>
+          </div>
+        )}
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default Navbar
+export default Navbar;
